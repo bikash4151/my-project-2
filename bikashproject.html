@@ -1,0 +1,1311 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTM-AKTU Smart Campus & Academic Portal | Bikash Chakroborty</title>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Awesome 6 for Crisp Academic & UI Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <!-- Chart.js for Interactive Academic Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            primary: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+            accent: {
+              500: '#06b6d4',
+              600: '#0891b2',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar for Modern App Feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+
+    /* Smooth Tab Transitions */
+    .tab-panel {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-blue-500 selection:text-white">
+
+  <!-- Toast Notification Container (Replaces alert() cleanly) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Main Application Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white font-bold shadow-md shadow-blue-500/20">
+          <i class="fa-solid fa-graduation-cap text-sm"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight leading-tight">RTM-AKTU Portal</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Dept. of CSE • Academic System</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="mobile-theme-toggle" aria-label="Toggle Theme" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+          <i class="fa-solid fa-moon inline dark:hidden text-slate-700"></i>
+        </button>
+        <button id="mobile-menu-btn" aria-label="Open Navigation" class="p-2.5 rounded-xl bg-blue-600 text-white shadow-sm">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer Overlay -->
+    <div id="mobile-drawer-overlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden" onclick="toggleMobileDrawer(false)"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+      
+      <!-- Brand & University Identity -->
+      <div>
+        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25">
+              <i class="fa-solid fa-graduation-cap text-lg"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold">RTM-AKTU</span>
+              <h1 class="text-base font-bold tracking-tight mt-0.5">Smart Campus</h1>
+            </div>
+          </div>
+          <button onclick="toggleMobileDrawer(false)" class="lg:hidden p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="p-4 space-y-1.5" aria-label="Main Navigation">
+          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Academic Modules</p>
+          
+          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20">
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+            <span>Dashboard & Analytics</span>
+          </button>
+
+          <button onclick="switchTab('students')" data-tab="students" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+            <i class="fa-solid fa-users-gear w-5 text-center"></i>
+            <span>Students & Attendance</span>
+            <span id="nav-student-badge" class="ml-auto text-xs font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">8</span>
+          </button>
+
+          <button onclick="switchTab('courses')" data-tab="courses" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+            <i class="fa-solid fa-book-open-reader w-5 text-center"></i>
+            <span>CSE Course Curriculum</span>
+          </button>
+
+          <button onclick="switchTab('cgpa')" data-tab="cgpa" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+            <i class="fa-solid fa-calculator w-5 text-center"></i>
+            <span>UGC CGPA Calculator</span>
+          </button>
+
+          <div class="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800">
+            <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Defense & Viva</p>
+            <button onclick="switchTab('architecture')" data-tab="architecture" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+              <i class="fa-solid fa-layer-group w-5 text-center text-cyan-500"></i>
+              <span>System Architecture</span>
+              <span class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">VIVA</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Developer Credit Card (Bikash Chakroborty) -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white text-xs font-bold shrink-0">
+              BC
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold truncate">Bikash Chakroborty</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">BSc in CSE • RTM-AKTU</p>
+            </div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-200 dark:border-slate-700/60 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Sylhet, Bangladesh</span>
+            <span class="inline-flex items-center gap-1 text-emerald-500 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live Demo
+            </span>
+          </div>
+        </div>
+
+        <!-- Desktop Theme & Reset Controls -->
+        <div class="flex items-center gap-2">
+          <button id="desktop-theme-toggle" class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+            <i class="fa-solid fa-moon inline dark:hidden text-slate-700"></i>
+            <span class="dark:hidden">Dark Mode</span>
+            <span class="hidden dark:inline">Light Mode</span>
+          </button>
+          <button onclick="resetDemoData()" title="Reset Sample Data" class="p-2 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 transition">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+      
+      <!-- Top Context Banner -->
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="text-xs font-mono font-medium px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
+              Department of Computer Science & Engineering
+            </span>
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+              Semester: Fall 2026
+            </span>
+          </div>
+          <h2 id="page-title" class="text-xl sm:text-2xl font-bold tracking-tight">Academic Dashboard & Analytics</h2>
+          <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            RTM Al-Kabir Technical University (RTM-AKTU), Sylhet — Real-time Student & Course Telemetry
+          </p>
+        </div>
+        <div class="flex items-center gap-2.5 self-start sm:self-center">
+          <button onclick="switchTab('students'); openAddStudentModal();" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-blue-600/25 transition active:scale-95">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Enroll Student</span>
+          </button>
+          <button onclick="switchTab('architecture')" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition">
+            <i class="fa-solid fa-code text-cyan-500"></i>
+            <span class="hidden sm:inline">Tech Docs</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           TAB 1: DASHBOARD & ANALYTICS OVERVIEW
+           ===================================================================== -->
+      <section id="tab-dashboard" class="tab-panel space-y-6">
+        
+        <!-- Filter Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <i class="fa-solid fa-filter text-blue-500"></i>
+            <span>Filter Analytics by Batch / Semester:</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="dashboard-semester-filter" onchange="updateDashboardAnalytics()" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">All Active CSE Batches</option>
+              <option value="8th Semester">8th Semester (Final Year)</option>
+              <option value="6th Semester">6th Semester (Junior)</option>
+              <option value="4th Semester">4th Semester (Sophomore)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KPI Metrics Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- KPI 1: Enrolled Students -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-blue-500/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Enrolled CSE Students</span>
+              <div class="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center">
+                <i class="fa-solid fa-user-graduate"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <h3 id="kpi-total-students" class="text-2xl sm:text-3xl font-bold font-mono">8</h3>
+              <span class="text-xs font-medium text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full">Active</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">Synced with LocalStorage state</p>
+          </div>
+
+          <!-- KPI 2: Today's Attendance Rate -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-emerald-500/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Live Attendance Rate</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                <i class="fa-solid fa-clipboard-user"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <h3 id="kpi-attendance-rate" class="text-2xl sm:text-3xl font-bold font-mono">87.5%</h3>
+              <span id="kpi-attendance-fraction" class="text-xs text-slate-400 font-mono">(7/8 Present)</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">Updates live on attendance toggle</p>
+          </div>
+
+          <!-- KPI 3: Average Department CGPA -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-cyan-500/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Mean Batch CGPA</span>
+              <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center">
+                <i class="fa-solid fa-award"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <h3 id="kpi-avg-cgpa" class="text-2xl sm:text-3xl font-bold font-mono">3.64</h3>
+              <span class="text-xs font-medium text-cyan-500 bg-cyan-500/10 px-2 py-0.5 rounded-full">Scale 4.00</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">Bangladesh UGC Grading Standard</p>
+          </div>
+
+          <!-- KPI 4: Active CSE Courses -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-purple-500/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Offered CSE Courses</span>
+              <div class="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center">
+                <i class="fa-solid fa-laptop-code"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <h3 id="kpi-total-courses" class="text-2xl sm:text-3xl font-bold font-mono">6</h3>
+              <span class="text-xs text-slate-400 font-mono">18.0 Credits</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">Core, Lab & Practicum modules</p>
+          </div>
+        </div>
+
+        <!-- Data Visualization Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Bar Chart: CGPA & Performance Distribution -->
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-sm font-bold">Student CGPA Performance Distribution</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Dynamic visual comparison across enrolled CSE students</p>
+              </div>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 self-start">
+                Chart.js Canvas API
+              </span>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="cgpaBarChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Donut Chart: Grade Tier Breakdown -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+            <div>
+              <h3 class="text-sm font-bold">Academic Standing Breakdown</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Classification based on UGC CGPA tiers</p>
+            </div>
+            <div class="relative h-52 w-full flex items-center justify-center">
+              <canvas id="standingDonutChart"></canvas>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 gap-2 text-center text-[11px]">
+              <div class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500 font-semibold">
+                Honors (3.75+)
+              </div>
+              <div class="p-1.5 rounded-lg bg-blue-500/10 text-blue-500 font-semibold">
+                First Class (3.0+)
+              </div>
+              <div class="p-1.5 rounded-lg bg-amber-500/10 text-amber-500 font-semibold">
+                Probation (&lt;3.0)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Recent Activity / Top Performers Table -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold">Merit List & Live Attendance Snapshot</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Top academic performers in the Department of CSE</p>
+            </div>
+            <button onclick="switchTab('students')" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+              Manage All <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/50 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-3 px-4">Student ID</th>
+                  <th class="py-3 px-4">Name</th>
+                  <th class="py-3 px-4">Semester</th>
+                  <th class="py-3 px-4">CGPA</th>
+                  <th class="py-3 px-4">Letter Grade</th>
+                  <th class="py-3 px-4 text-right">Today's Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-top-students" class="divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 2: STUDENT & ATTENDANCE MANAGEMENT (CRUD + LOCALSTORAGE)
+           ===================================================================== -->
+      <section id="tab-students" class="tab-panel hidden space-y-5">
+        
+        <!-- Search, Filter & Action Controls -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row gap-3 justify-between">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="student-search-input" oninput="renderStudentsTable()" placeholder="Search by Student ID (e.g., 211-115-042) or Name..." class="w-full pl-9 pr-4 py-2.5 rounded-xl text-xs sm:text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="student-status-filter" onchange="renderStudentsTable()" class="px-3 py-2.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
+              <option value="ALL">All Status</option>
+              <option value="Present">Present Only</option>
+              <option value="Absent">Absent Only</option>
+            </select>
+            <button onclick="openAddStudentModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
+              <i class="fa-solid fa-plus"></i> Add Record
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Student Directory Table -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+          <div class="p-4 bg-blue-500/5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 dark:text-slate-300">
+              <i class="fa-solid fa-circle-info text-blue-500 mr-1.5"></i>
+              <strong>Tip for Defense:</strong> Click any student's <em>Present/Absent</em> badge to toggle live attendance and watch Dashboard KPIs recalculate automatically.
+            </span>
+            <span id="student-count-label" class="font-mono text-slate-500">Showing 8 records</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-3.5 px-4">Student ID</th>
+                  <th class="py-3.5 px-4">Full Name</th>
+                  <th class="py-3.5 px-4">Batch / Sem</th>
+                  <th class="py-3.5 px-4">CGPA (4.00)</th>
+                  <th class="py-3.5 px-4">Grade</th>
+                  <th class="py-3.5 px-4">Attendance (Tap to Toggle)</th>
+                  <th class="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="students-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 3: CSE COURSE CURRICULUM & ENROLLMENT
+           ===================================================================== -->
+      <section id="tab-courses" class="tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div>
+            <h3 class="text-sm font-bold">BSc in CSE — Active Semester Course Catalog</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">RTM Al-Kabir Technical University Syllabus Structure</p>
+          </div>
+          <button onclick="openAddCourseModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold transition self-start sm:self-auto">
+            <i class="fa-solid fa-folder-plus"></i> Add New Course
+          </button>
+        </div>
+
+        <!-- Responsive Course Cards Grid -->
+        <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <!-- Rendered dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 4: BANGLADESH UGC CGPA & GRADE CALCULATOR
+           ===================================================================== -->
+      <section id="tab-cgpa" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Left: Interactive Course Grade Builder -->
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <h3 class="text-base font-bold">Interactive Semester GPA Simulator</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Aligned with UGC Bangladesh Uniform Grading Policy (4.00 Scale)</p>
+              </div>
+              <button onclick="addCalculatorRow()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition self-start">
+                <i class="fa-solid fa-plus"></i> Add Course
+              </button>
+            </div>
+
+            <div id="cgpa-rows-container" class="space-y-3">
+              <!-- Dynamic rows injected by JS -->
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <button onclick="resetCalculatorRows()" class="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline">
+                Reset to Default CSE Courses
+              </button>
+              <div class="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                Formula: Σ(Credit × Grade Point) / Σ(Credits)
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Calculated Result & UGC Reference Scale -->
+          <div class="space-y-4">
+            <!-- Result Card -->
+            <div class="bg-gradient-to-br from-blue-600 to-cyan-600 text-white p-6 rounded-2xl shadow-lg shadow-blue-600/20">
+              <p class="text-xs uppercase tracking-wider font-semibold text-blue-100">Calculated Semester GPA</p>
+              <div class="mt-2 flex items-baseline gap-3">
+                <h3 id="calc-result-gpa" class="text-4xl sm:text-5xl font-extrabold font-mono">3.88</h3>
+                <span id="calc-result-letter" class="px-2.5 py-1 rounded-lg bg-white/20 text-sm font-bold">A (Plain)</span>
+              </div>
+              <div class="mt-4 pt-4 border-t border-white/20 grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <span class="text-blue-100 block">Total Credits</span>
+                  <strong id="calc-total-credits" class="text-base font-mono">12.0</strong>
+                </div>
+                <div>
+                  <span class="text-blue-100 block">Quality Points</span>
+                  <strong id="calc-quality-points" class="text-base font-mono">46.50</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bangladesh UGC Grading Scale Reference Table -->
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">UGC Grading Scale Reference</h4>
+              <div class="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
+                <div class="flex justify-between px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800"><span>80%+ (A+)</span><strong class="text-emerald-500">4.00</strong></div>
+                <div class="flex justify-between px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800"><span>75-79% (A)</span><strong class="text-emerald-500">3.75</strong></div>
+                <div class="flex justify-between px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800"><span>70-74% (A-)</span><strong class="text-blue-500">3.50</strong></div>
+                <div class="flex justify-between px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800"><span>65-69% (B+)</span><strong class="text-blue-500">3.25</strong></div>
+                <div class="flex justify-between px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800"><span>60-64% (B)</span><strong class="text-cyan-500">3.00</strong></div>
+                <div class="flex justify-between px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800"><span>55-59% (B-)</span><strong class="text-cyan-500">2.75</strong></div>
+                <div class="flex justify-between px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800"><span>50-54% (C+)</span><strong class="text-amber-500">2.50</strong></div>
+                <div class="flex justify-between px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800"><span>&lt;40% (F)</span><strong class="text-rose-500">0.00</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 5: PROJECT DEFENSE & TECHNICAL ARCHITECTURE GUIDE
+           ===================================================================== -->
+      <section id="tab-architecture" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-semibold">
+                CSE Project Defense & Viva Documentation
+              </span>
+              <h3 class="text-xl font-bold mt-2">Frontend Software Architecture & Engineering Overview</h3>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                Prepared by <strong>Bikash Chakroborty</strong> • Dept. of Computer Science & Engineering, RTM-AKTU
+              </p>
+            </div>
+          </div>
+
+          <!-- Architecture Pillars Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60">
+              <div class="flex items-center gap-2.5 mb-2">
+                <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-500 flex items-center justify-center">
+                  <i class="fa-solid fa-database"></i>
+                </div>
+                <h4 class="font-bold text-sm">1. Client-Side State & LocalStorage Persistence</h4>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Uses a centralized reactive JavaScript state object synchronized with the browser's <code class="font-mono text-blue-500">localStorage</code> API. Any student added, attendance toggled, or course created persists across page reloads without requiring a backend server.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60">
+              <div class="flex items-center gap-2.5 mb-2">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                  <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <h4 class="font-bold text-sm">2. Real-Time Reactive Telemetry & Charts</h4>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Integrates <strong>Chart.js</strong> HTML5 Canvas rendering. Whenever student CGPA or attendance records are modified in the CRUD module, KPI aggregations (<code class="font-mono text-emerald-500">reduce()</code>, <code class="font-mono text-emerald-500">filter()</code>) and charts dynamically re-render in O(n) time.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60">
+              <div class="flex items-center gap-2.5 mb-2">
+                <div class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-500 flex items-center justify-center">
+                  <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <h4 class="font-bold text-sm">3. Mobile-First Responsive UI & Accessibility</h4>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Engineered with <strong>Tailwind CSS</strong> utility-first design tokens, CSS Grid/Flexbox layouts, adaptive slide-out navigation drawers for smartphones, and WCAG-compliant contrast across Dark and Light themes.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60">
+              <div class="flex items-center gap-2.5 mb-2">
+                <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                  <i class="fa-solid fa-server"></i>
+                </div>
+                <h4 class="font-bold text-sm">4. Ready for Full-Stack REST API Integration</h4>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Data access methods (<code class="font-mono text-amber-500">saveState()</code>, <code class="font-mono text-amber-500">loadState()</code>) are decoupled from UI rendering, allowing seamless migration to a Node.js/Express + MongoDB or Laravel/MySQL backend.
+              </p>
+            </div>
+          </div>
+
+          <!-- Viva Q&A Cheat Sheet for Student -->
+          <div class="mt-6 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
+              <i class="fa-solid fa-lightbulb mr-1"></i> Key Highlights to Mention During Your Presentation:
+            </h4>
+            <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc list-inside">
+              <li><strong>Problem Solved:</strong> Replaces manual paper-based attendance and CGPA calculation with an instant digital academic portal tailored for RTM-AKTU.</li>
+              <li><strong>Algorithmic Logic:</strong> Implements weighted average GPA calculation <code class="font-mono">Σ(Ci × Gi) / ΣCi</code> following Bangladesh UGC standards.</li>
+              <li><strong>Zero-Latency UX:</strong> Instant client-side search, filtering, and CRUD operations without page reloads.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ENROLL / ADD NEW STUDENT
+       ========================================================================= -->
+  <div id="add-student-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 class="text-base font-bold">Enroll New CSE Student</h3>
+        <button onclick="closeAddStudentModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="add-student-form" onsubmit="handleAddStudent(event)" class="mt-4 space-y-3.5 text-xs sm:text-sm">
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Student ID *</label>
+          <input type="text" id="new-student-id" required placeholder="e.g., 221-115-089" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Student Full Name *</label>
+          <input type="text" id="new-student-name" required placeholder="e.g., Tanvir Ahmed" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Semester *</label>
+            <select id="new-student-semester" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
+              <option value="8th Semester">8th Semester</option>
+              <option value="6th Semester">6th Semester</option>
+              <option value="4th Semester">4th Semester</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Current CGPA (0-4) *</label>
+            <input type="number" id="new-student-cgpa" step="0.01" min="0" max="4" required placeholder="3.75" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Initial Attendance Status</label>
+          <select id="new-student-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+          </select>
+        </div>
+        <div class="pt-3 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeAddStudentModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ADD NEW CSE COURSE
+       ========================================================================= -->
+  <div id="add-course-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 class="text-base font-bold">Add CSE Course to Catalog</h3>
+        <button onclick="closeAddCourseModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="add-course-form" onsubmit="handleAddCourse(event)" class="mt-4 space-y-3.5 text-xs sm:text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Course Code *</label>
+            <input type="text" id="new-course-code" required placeholder="CSE-4201" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Credit Hours *</label>
+            <select id="new-course-credit" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
+              <option value="3.0">3.0 Credits</option>
+              <option value="1.5">1.5 Credits (Lab)</option>
+              <option value="4.0">4.0 Credits (Project)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Course Title *</label>
+          <input type="text" id="new-course-title" required placeholder="e.g., Machine Learning & Neural Networks" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Course Instructor *</label>
+          <input type="text" id="new-course-instructor" required placeholder="e.g., Lecturer, Dept. of CSE" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none" />
+        </div>
+        <div class="pt-3 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeAddCourseModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-700 text-white">Add Course</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION JAVASCRIPT LOGIC (STATE, CHARTS, CRUD, CALCULATOR)
+       ========================================================================= -->
+  <script>
+    /**
+     * 1. INITIAL DEFAULT DATASET (RTM Al-Kabir Technical University Context)
+     */
+    const DEFAULT_STUDENTS = [
+      { id: '211-115-001', name: 'Bikash Chakroborty', semester: '8th Semester', cgpa: 3.86, status: 'Present' },
+      { id: '211-115-014', name: 'Nusrat Jahan Mim', semester: '8th Semester', cgpa: 3.92, status: 'Present' },
+      { id: '211-115-023', name: 'Dipu Paul', semester: '8th Semester', cgpa: 3.68, status: 'Present' },
+      { id: '221-115-009', name: 'Tahmina Akter', semester: '6th Semester', cgpa: 3.79, status: 'Present' },
+      { id: '221-115-031', name: 'Al-Amin Rahman', semester: '6th Semester', cgpa: 3.45, status: 'Absent' },
+      { id: '221-115-044', name: 'Hasnatul Hoque', semester: '6th Semester', cgpa: 3.55, status: 'Present' },
+      { id: '231-115-012', name: 'Sadia Islam', semester: '4th Semester', cgpa: 3.71, status: 'Present' },
+      { id: '231-115-027', name: 'Rafiul Karim', semester: '4th Semester', cgpa: 2.95, status: 'Present' }
+    ];
+
+    const DEFAULT_COURSES = [
+      { code: 'CSE-4224', title: 'Industrial Internship / Practicum', credit: 4.0, instructor: 'Faculty Defense Committee', type: 'Capstone / Practicum', progress: 92 },
+      { code: 'CSE-3205', title: 'Web Engineering & Frontend Architecture', credit: 3.0, instructor: 'Dept. of CSE Faculty', type: 'Core Theory', progress: 88 },
+      { code: 'CSE-3206', title: 'Web Engineering Sessional Lab', credit: 1.5, instructor: 'Dept. of CSE Faculty', type: 'Laboratory', progress: 95 },
+      { code: 'CSE-4103', title: 'Artificial Intelligence & Expert Systems', credit: 3.0, instructor: 'Senior Lecturer, CSE', type: 'Core Theory', progress: 78 },
+      { code: 'CSE-3101', title: 'Data Structures & Algorithms', credit: 3.0, instructor: 'Assistant Professor, CSE', type: 'Core Theory', progress: 100 },
+      { code: 'CSE-3109', title: 'Database Management Systems (DBMS)', credit: 3.0, instructor: 'Lecturer, Dept. of CSE', type: 'Core Theory', progress: 84 }
+    ];
+
+    const DEFAULT_CALC_ROWS = [
+      { code: 'CSE-4224', title: 'Internship / Practicum', credit: 4.0, grade: 4.00 },
+      { code: 'CSE-3205', title: 'Web Engineering', credit: 3.0, grade: 3.75 },
+      { code: 'CSE-4103', title: 'Artificial Intelligence', credit: 3.0, grade: 3.75 },
+      { code: 'CSE-3206', title: 'Web Engineering Lab', credit: 1.5, grade: 4.00 }
+    ];
+
+    // Application State
+    let state = {
+      students: [],
+      courses: [],
+      calcRows: [],
+      activeTab: 'dashboard'
+    };
+
+    // Chart.js Instances
+    let cgpaBarChartInstance = null;
+    let standingDonutChartInstance = null;
+
+    /**
+     * 2. LOCALSTORAGE PERSISTENCE LAYER
+     */
+    function loadState() {
+      try {
+        const savedStudents = localStorage.getItem('rtm_aktu_students');
+        const savedCourses = localStorage.getItem('rtm_aktu_courses');
+        state.students = savedStudents ? JSON.parse(savedStudents) : [...DEFAULT_STUDENTS];
+        state.courses = savedCourses ? JSON.parse(savedCourses) : [...DEFAULT_COURSES];
+        state.calcRows = JSON.parse(JSON.stringify(DEFAULT_CALC_ROWS));
+      } catch (err) {
+        console.error('Error loading LocalStorage:', err);
+        state.students = [...DEFAULT_STUDENTS];
+        state.courses = [...DEFAULT_COURSES];
+        state.calcRows = JSON.parse(JSON.stringify(DEFAULT_CALC_ROWS));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('rtm_aktu_students', JSON.stringify(state.students));
+        localStorage.setItem('rtm_aktu_courses', JSON.stringify(state.courses));
+      } catch (err) {
+        console.error('Error saving LocalStorage:', err);
+      }
+    }
+
+    function resetDemoData() {
+      state.students = [...DEFAULT_STUDENTS];
+      state.courses = [...DEFAULT_COURSES];
+      saveState();
+      refreshAllViews();
+      showToast('Demo dataset restored to default RTM-AKTU records.', 'info');
+    }
+
+    /**
+     * 3. HELPER UTILITIES (UGC GRADE MAPPING & TOASTS)
+     */
+    function getLetterGrade(cgpa) {
+      if (cgpa >= 4.00) return { letter: 'A+', color: 'text-emerald-500 bg-emerald-500/10' };
+      if (cgpa >= 3.75) return { letter: 'A', color: 'text-emerald-500 bg-emerald-500/10' };
+      if (cgpa >= 3.50) return { letter: 'A-', color: 'text-blue-500 bg-blue-500/10' };
+      if (cgpa >= 3.25) return { letter: 'B+', color: 'text-blue-500 bg-blue-500/10' };
+      if (cgpa >= 3.00) return { letter: 'B', color: 'text-cyan-500 bg-cyan-500/10' };
+      if (cgpa >= 2.75) return { letter: 'B-', color: 'text-amber-500 bg-amber-500/10' };
+      if (cgpa >= 2.50) return { letter: 'C+', color: 'text-amber-500 bg-amber-500/10' };
+      if (cgpa >= 2.00) return { letter: 'D', color: 'text-orange-500 bg-orange-500/10' };
+      return { letter: 'F', color: 'text-rose-500 bg-rose-500/10' };
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 dark:bg-slate-800 border-emerald-500 text-white',
+        info: 'bg-slate-900 dark:bg-slate-800 border-blue-500 text-white',
+        warning: 'bg-slate-900 dark:bg-slate-800 border-amber-500 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        info: 'fa-circle-info text-blue-400',
+        warning: 'fa-triangle-exclamation text-amber-400'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs font-medium transition-all duration-300 ${colors[type] || colors.success}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    /**
+     * 4. NAVIGATION & THEME MANAGEMENT
+     */
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+
+      // Update Tab Panels
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById(`tab-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      // Update Sidebar Button Active States
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-tab') === tabId;
+        if (isTarget) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all';
+        }
+      });
+
+      // Update Page Header Titles
+      const titles = {
+        dashboard: ['Academic Dashboard & Analytics', 'RTM Al-Kabir Technical University (RTM-AKTU), Sylhet — Real-time Student & Course Telemetry'],
+        students: ['Student Directory & Live Attendance', 'Manage CSE student enrollments, CGPA records, and live classroom attendance'],
+        courses: ['CSE Course Curriculum & Syllabus', 'Active BSc in Computer Science & Engineering courses and credit distribution'],
+        cgpa: ['Bangladesh UGC CGPA & Grade Calculator', 'Interactive weighted GPA calculator following UGC 4.00 uniform grading standards'],
+        architecture: ['System Architecture & Defense Guide', 'Technical breakdown of frontend state, data structures, and responsive engineering']
+      };
+      if (titles[tabId]) {
+        document.getElementById('page-title').textContent = titles[tabId][0];
+        document.getElementById('page-subtitle').textContent = titles[tabId][1];
+      }
+
+      if (tabId === 'dashboard') {
+        updateDashboardAnalytics();
+      }
+      toggleMobileDrawer(false);
+    }
+
+    function toggleMobileDrawer(open) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('mobile-drawer-overlay');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      localStorage.setItem('rtm_aktu_theme', isDark ? 'dark' : 'light');
+      updateDashboardAnalytics(); // Re-render charts with theme-aware text colors
+    }
+
+    /**
+     * 5. DASHBOARD ANALYTICS & CHART.JS RENDERING
+     */
+    function updateDashboardAnalytics() {
+      const filterSem = document.getElementById('dashboard-semester-filter').value;
+      const filtered = filterSem === 'ALL'
+        ? state.students
+        : state.students.filter(s => s.semester === filterSem);
+
+      // Update Sidebar Badge
+      document.getElementById('nav-student-badge').textContent = state.students.length;
+
+      // Compute KPIs
+      const total = filtered.length;
+      const presentCount = filtered.filter(s => s.status === 'Present').length;
+      const attendanceRate = total > 0 ? ((presentCount / total) * 100).toFixed(1) : '0.0';
+      const avgCgpa = total > 0
+        ? (filtered.reduce((acc, s) => acc + Number(s.cgpa), 0) / total).toFixed(2)
+        : '0.00';
+
+      const totalCredits = state.courses.reduce((acc, c) => acc + Number(c.credit), 0).toFixed(1);
+
+      document.getElementById('kpi-total-students').textContent = total;
+      document.getElementById('kpi-attendance-rate').textContent = `${attendanceRate}%`;
+      document.getElementById('kpi-attendance-fraction').textContent = `(${presentCount}/${total} Present)`;
+      document.getElementById('kpi-avg-cgpa').textContent = avgCgpa;
+      document.getElementById('kpi-total-courses').textContent = state.courses.length;
+      document.getElementById('kpi-total-courses').nextElementSibling.textContent = `${totalCredits} Credits`;
+
+      // Render Merit Snapshot Table (Top 5 sorted by CGPA)
+      const sorted = [...filtered].sort((a, b) => b.cgpa - a.cgpa).slice(0, 5);
+      const tbody = document.getElementById('dashboard-top-students');
+      tbody.innerHTML = sorted.map(student => {
+        const gradeObj = getLetterGrade(student.cgpa);
+        const isPresent = student.status === 'Present';
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-mono text-xs text-slate-500 dark:text-slate-400">${student.id}</td>
+            <td class="py-3 px-4 font-semibold">${student.name}</td>
+            <td class="py-3 px-4 text-xs text-slate-500 dark:text-slate-400">${student.semester}</td>
+            <td class="py-3 px-4 font-mono font-bold">${Number(student.cgpa).toFixed(2)}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold font-mono ${gradeObj.color}">${gradeObj.letter}</span>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${isPresent ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}">
+                <span class="w-1.5 h-1.5 rounded-full ${isPresent ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
+                ${student.status}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderCharts(filtered);
+    }
+
+    function renderCharts(studentsList) {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.2)';
+
+      // 1. Bar Chart: Student CGPA Comparison
+      const barCtx = document.getElementById('cgpaBarChart').getContext('2d');
+      if (cgpaBarChartInstance) cgpaBarChartInstance.destroy();
+
+      cgpaBarChartInstance = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: studentsList.map(s => s.name.split(' ')[0]),
+          datasets: [{
+            label: 'CGPA (Out of 4.00)',
+            data: studentsList.map(s => s.cgpa),
+            backgroundColor: studentsList.map(s => s.cgpa >= 3.75 ? '#10b981' : (s.cgpa >= 3.25 ? '#3b82f6' : '#f59e0b')),
+            borderRadius: 8,
+            maxBarThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              min: 2.0,
+              max: 4.0,
+              ticks: { color: textColor, font: { family: 'JetBrains Mono', size: 11 } },
+              grid: { color: gridColor }
+            },
+            x: {
+              ticks: { color: textColor, font: { family: 'Inter', size: 11 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      // 2. Donut Chart: Academic Standing Tiers
+      const honorsCount = studentsList.filter(s => s.cgpa >= 3.75).length;
+      const firstClassCount = studentsList.filter(s => s.cgpa >= 3.00 && s.cgpa < 3.75).length;
+      const probationCount = studentsList.filter(s => s.cgpa < 3.00).length;
+
+      const donutCtx = document.getElementById('standingDonutChart').getContext('2d');
+      if (standingDonutChartInstance) standingDonutChartInstance.destroy();
+
+      standingDonutChartInstance = new Chart(donutCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Honors (3.75+)', 'First Class (3.00-3.74)', 'Below 3.00'],
+          datasets: [{
+            data: [honorsCount, firstClassCount, probationCount],
+            backgroundColor: ['#10b981', '#3b82f6', '#f59e0b'],
+            borderWidth: 0,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    /**
+     * 6. STUDENT CRUD & LIVE ATTENDANCE TOGGLE
+     */
+    function renderStudentsTable() {
+      const query = document.getElementById('student-search-input').value.toLowerCase().trim();
+      const statusFilter = document.getElementById('student-status-filter').value;
+
+      const filtered = state.students.filter(s => {
+        const matchesQuery = s.name.toLowerCase().includes(query) || s.id.toLowerCase().includes(query);
+        const matchesStatus = statusFilter === 'ALL' || s.status === statusFilter;
+        return matchesQuery && matchesStatus;
+      });
+
+      document.getElementById('student-count-label').textContent = `Showing ${filtered.length} of ${state.students.length} records`;
+
+      const tbody = document.getElementById('students-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 text-center text-slate-400 text-xs">
+              No matching student records found. Try adjusting your search filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(student => {
+        const gradeObj = getLetterGrade(student.cgpa);
+        const isPresent = student.status === 'Present';
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-500 dark:text-slate-400">${student.id}</td>
+            <td class="py-3.5 px-4 font-semibold">${student.name}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">${student.semester}</td>
+            <td class="py-3.5 px-4 font-mono font-bold">${Number(student.cgpa).toFixed(2)}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold font-mono ${gradeObj.color}">${gradeObj.letter}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <button onclick="toggleStudentAttendance('${student.id}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition active:scale-95 ${isPresent ? 'bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25' : 'bg-rose-500/15 text-rose-500 hover:bg-rose-500/25'}">
+                <span class="w-2 h-2 rounded-full ${isPresent ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
+                ${student.status}
+              </button>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <button onclick="deleteStudent('${student.id}')" title="Remove Record" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleStudentAttendance(studentId) {
+      const idx = state.students.findIndex(s => s.id === studentId);
+      if (idx !== -1) {
+        state.students[idx].status = state.students[idx].status === 'Present' ? 'Absent' : 'Present';
+        saveState();
+        renderStudentsTable();
+        updateDashboardAnalytics();
+        showToast(`${state.students[idx].name} marked as ${state.students[idx].status}`, 'info');
+      }
+    }
+
+    function deleteStudent(studentId) {
+      const target = state.students.find(s => s.id === studentId);
+      state.students = state.students.filter(s => s.id !== studentId);
+      saveState();
+      refreshAllViews();
+      if (target) showToast(`Removed ${target.name} from directory.`, 'warning');
+    }
+
+    function openAddStudentModal() {
+      const modal = document.getElementById('add-student-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddStudentModal() {
+      const modal = document.getElementById('add-student-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('add-student-form').reset();
+    }
+
+    function handleAddStudent(e) {
+      e.preventDefault();
+      const id = document.getElementById('new-student-id').value.trim();
+      const name = document.getElementById('new-student-name').value.trim();
+      const semester = document.getElementById('new-student-semester').value;
+      const cgpa = parseFloat(document.getElementById('new-student-cgpa').value);
+      const status = document.getElementById('new-student-status').value;
+
+      if (state.students.some(s => s.id === id)) {
+        showToast('Student ID already exists in records!', 'warning');
+        return;
+      }
+
+      state.students.unshift({ id, name, semester, cgpa, status });
+      saveState();
+      closeAddStudentModal();
+      refreshAllViews();
+      showToast(`Enrolled ${name} (${id}) successfully!`);
+    }
+
+    /**
+     * 7. CSE COURSES CURRICULUM MANAGEMENT
+     */
+    function renderCoursesGrid() {
+      const grid = document.getElementById('courses-grid');
+      grid.innerHTML = state.courses.map(course => `
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-cyan-500/40 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                ${course.code}
+              </span>
+              <span class="font-mono text-xs text-slate-500 dark:text-slate-400">
+                ${Number(course.credit).toFixed(1)} Credits
+              </span>
+            </div>
+            <h4 class="font-bold text-sm sm:text-base leading-snug">${course.title}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+              <i class="fa-solid fa-chalkboard-user mr-1 text-cyan-500"></i> ${course.instructor}
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="text-slate-500 dark:text-slate-400">Syllabus Coverage</span>
+              <span class="font-mono font-semibold text-emerald-500">${course.progress}%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full" style="width: ${course.progress}%"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openAddCourseModal() {
+      const modal = document.getElementById('add-course-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddCourseModal() {
+      const modal = document.getElementById('add-course-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('add-course-form').reset();
+    }
+
+    function handleAddCourse(e) {
+      e.preventDefault();
+      const code = document.getElementById('new-course-code').value.trim().toUpperCase();
+      const title = document.getElementById('new-course-title').value.trim();
+      const credit = parseFloat(document.getElementById('new-course-credit').value);
+      const instructor = document.getElementById('new-course-instructor').value.trim();
+
+      state.courses.push({
+        code,
+        title,
+        credit,
+        instructor,
+        type: credit === 1.5 ? 'Laboratory' : 'Core Theory',
+        progress: 100
+      });
+      saveState();
+      closeAddCourseModal();
+      refreshAllViews();
+      showToast(`Added course ${code}: ${title}`);
+    }
+
+    /**
+     * 8. BANGLADESH UGC CGPA CALCULATOR ENGINE
+     */
+    function renderCalculatorRows() {
+      const container = document.getElementById('cgpa-rows-container');
+      container.innerHTML = state.calcRows.map((row, index) => `
+        <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700/60">
+          <div class="col-span-5 sm:col-span-5">
+            <input type="text" value="${row.title}" onchange="updateCalcRow(${index}, 'title', this.value)" placeholder="Course Name" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none" />
+          </div>
+          <div class="col-span-3 sm:col-span-3">
+            <select onchange="updateCalcRow(${index}, 'credit', parseFloat(this.value))" class="w-full px-2 py-1.5 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none">
+              <option value="4.0" ${row.credit === 4.0 ? 'selected' : ''}>4.0 Cr</option>
+              <option value="3.0" ${row.credit === 3.0 ? 'selected' : ''}>3.0 Cr</option>
+              <option value="2.0" ${row.credit === 2.0 ? 'selected' : ''}>2.0 Cr</option>
+              <option value="1.5" ${row.credit === 1.5 ? 'selected' : ''}>1.5 Cr</option>
+            </select>
+          </div>
+          <div class="col-span-3 sm:col-span-3">
+            <select onchange="updateCalcRow(${index}, 'grade', parseFloat(this.value))" class="w-full px-2 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none">
+              <option value="4.00" ${row.grade === 4.00 ? 'selected' : ''}>A+ (4.00)</option>
+              <option value="3.75" ${row.grade === 3.75 ? 'selected' : ''}>A  (3.75)</option>
+              <option value="3.50" ${row.grade === 3.50 ? 'selected' : ''}>A- (3.50)</option>
+              <option value="3.25" ${row.grade === 3.25 ? 'selected' : ''}>B+ (3.25)</option>
+              <option value="3.00" ${row.grade === 3.00 ? 'selected' : ''}>B  (3.00)</option>
+              <option value="2.75" ${row.grade === 2.75 ? 'selected' : ''}>B- (2.75)</option>
+              <option value="2.50" ${row.grade === 2.50 ? 'selected' : ''}>C+ (2.50)</option>
+              <option value="2.25" ${row.grade === 2.25 ? 'selected' : ''}>C  (2.25)</option>
+              <option value="2.00" ${row.grade === 2.00 ? 'selected' : ''}>D  (2.00)</option>
+              <option value="0.00" ${row.grade === 0.00 ? 'selected' : ''}>F  (0.00)</option>
+            </select>
+          </div>
+          <div class="col-span-1 text-right">
+            <button onclick="removeCalcRow(${index})" class="p-1.5 text-slate-400 hover:text-rose-500 transition" title="Remove Course">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      calculateSemesterGPA();
+    }
+
+    function updateCalcRow(index, field, value) {
+      state.calcRows[index][field] = value;
+      calculateSemesterGPA();
+    }
+
+    function addCalculatorRow() {
+      state.calcRows.push({ code: 'CSE-XXXX', title: 'Elective CSE Course', credit: 3.0, grade: 3.75 });
+      renderCalculatorRows();
+    }
+
+    function removeCalcRow(index) {
+      if (state.calcRows.length <= 1) {
+        showToast('At least one course is required to calculate GPA.', 'warning');
+        return;
+      }
+      state.calcRows.splice(index, 1);
+      renderCalculatorRows();
+    }
+
+    function resetCalculatorRows() {
+      state.calcRows = JSON.parse(JSON.stringify(DEFAULT_CALC_ROWS));
+      renderCalculatorRows();
+      showToast('Calculator reset to default courses.', 'info');
+    }
+
+    function calculateSemesterGPA() {
+      let totalCredits = 0;
+      let totalPoints = 0;
+      state.calcRows.forEach(r => {
+        totalCredits += Number(r.credit);
+        totalPoints += Number(r.credit) * Number(r.grade);
+      });
+      const gpa = totalCredits > 0 ? (totalPoints / totalCredits) : 0;
+      const gradeObj = getLetterGrade(gpa);
+
+      document.getElementById('calc-result-gpa').textContent = gpa.toFixed(2);
+      document.getElementById('calc-result-letter').textContent = `Grade: ${gradeObj.letter}`;
+      document.getElementById('calc-total-credits').textContent = totalCredits.toFixed(1);
+      document.getElementById('calc-quality-points').textContent = totalPoints.toFixed(2);
+    }
+
+    /**
+     * 9. BOOTSTRAP & EVENT LISTENERS
+     */
+    function refreshAllViews() {
+      updateDashboardAnalytics();
+      renderStudentsTable();
+      renderCoursesGrid();
+      renderCalculatorRows();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Restore Saved Theme
+      const savedTheme = localStorage.getItem('rtm_aktu_theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      }
+
+      document.getElementById('mobile-theme-toggle').addEventListener('click', toggleTheme);
+      document.getElementById('desktop-theme-toggle').addEventListener('click', toggleTheme);
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleMobileDrawer(true));
+
+      loadState();
+      refreshAllViews();
+    });
+  </script>
+</body>
+</html>
+```
